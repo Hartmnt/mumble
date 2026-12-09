@@ -16,6 +16,8 @@
 
 #include <QtGui/QFileOpenEvent>
 
+#include <QDebug>
+
 MumbleApplication *MumbleApplication::instance() {
 	return static_cast< MumbleApplication * >(QCoreApplication::instance());
 }
@@ -23,6 +25,8 @@ MumbleApplication *MumbleApplication::instance() {
 MumbleApplication::MumbleApplication(int &pargc, char **pargv) : QApplication(pargc, pargv) {
 	connect(this, SIGNAL(commitDataRequest(QSessionManager &)), SLOT(onCommitDataRequest(QSessionManager &)),
 			Qt::DirectConnection);
+
+	connect(this, &QCoreApplication::aboutToQuit, this, &MumbleApplication::onAboutToQuit);
 }
 
 QString MumbleApplication::applicationVersionRootPath() {
@@ -35,6 +39,18 @@ QString MumbleApplication::applicationVersionRootPath() {
 
 void MumbleApplication::onCommitDataRequest(QSessionManager &) {
 	// Make sure the config is saved and suppress the ask on quit message
+	qDebug() << "onCommitDataRequest";
+	if (Global::get().mw) {
+		Global::get().s.mumbleQuitNormally = true;
+		Global::get().s.save();
+		Global::get().mw->forceQuit = true;
+		qWarning() << "Session likely ending. Suppressing ask on quit";
+	}
+}
+
+void MumbleApplication::onAboutToQuit() {
+	// Make sure the config is saved and suppress the ask on quit message
+	qDebug() << "onAboutToClose";
 	if (Global::get().mw) {
 		Global::get().s.mumbleQuitNormally = true;
 		Global::get().s.save();

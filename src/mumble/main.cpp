@@ -55,6 +55,7 @@
 
 #include <CLI/CLI.hpp>
 
+#include <QDebug>
 #include <QLocale>
 #include <QScreen>
 #include <QtCore/QProcess>
@@ -913,6 +914,7 @@ int main(int argc, char **argv) {
 	if (!Global::get().bQuit)
 		res = a.exec();
 
+	qDebug() << "regular exit";
 	// Indicate that this was a regular shutdown
 	Global::get().s.mumbleQuitNormally = true;
 	Global::get().s.save();
