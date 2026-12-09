@@ -57,6 +57,8 @@ public:
 public slots:
 	/// Saves state and suppresses ask on quit before system shutdown.
 	void onCommitDataRequest(QSessionManager &);
+
+	void onAboutToClose();
 };
 
 #endif // MUMBLE_MUMBLE_MUMBLEAPPLICATION_H
